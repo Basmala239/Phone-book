@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phone Book</title>
+
+<link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css">
+<script src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
+<script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+
+</head>
+<body>
+
+<!-- contact List Page -->
+<div data-role="page" id="contactListPage">
+
+  <div data-role="header">
+    <a href="#addContactPage" data-icon="plus">Add</a>
+    <h1>Contact List</h1>
+  </div>
+
+  <div data-role="content">
+    <ul id="contactList" data-role="listview" data-filter="true" data-inset="true"></ul>
+  </div>
+
+  <div data-role="footer">
+    <h4>Contact List</h4>
+  </div>
+
+</div>
+
+<!-- add contact Page -->
+<div data-role="page" id="addContactPage">
+  <div data-role="header">
+    <a href="#contactListPage" data-icon="back"> Back</a>
+    <h1>New Contact</h1>
+  </div>
+
+  <div data-role="content">
+    <form id="contactForm">
+      <ul data-role="listview" data-inset="true">
+
+        <li class="ui-field-contain">
+          <label for="name">Name:</label>
+          <input type="text" name="name" id="name" value="" required data-clear-btn="true">
+        </li>
+
+        <li class="ui-field-contain">
+          <label for="phone">Phone:</label>
+          <input type="tel" name="phone" id="phone" value="" required pattern="\d{11}" data-clear-btn="true" placeholder="0128 105 4203">
+        </li>
+
+        <li class="ui-field-contain">
+          <label for="email">Email:</label>
+          <input type="email" name="email" id="email" value="" required data-clear-btn="true">
+        </li>
+
+        <li class="ui-field-contain">
+          <label for="gender">Gender:</label>
+          <select name="gender" id="gender" data-role="slider">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </li>
+
+        <li class="ui-body ui-body-b">
+          <fieldset class="ui-grid-a">
+            <div class="ui-block-a">
+              <button type="submit" class="ui-btn ui-corner-all ui-btn-a">Save</button>
+            </div>
+            <div class="ui-block-b">
+              <button type="button" id="cancelBtn" class="ui-btn ui-corner-all ui-btn-a">Cancel</button>
+            </div>
+          </fieldset>
+        </li>
+
+      </ul>
+    </form>
+  </div>
+
+  <div data-role="footer">
+    <h4>Contact List</h4>
+  </div>
+</div>
+<!-- Details -->
+<div data-role="page" id="detailsPage">
+  
+  <div data-role="header">
+    <a href="#contactListPage" data-icon="back"> Back</a>
+    <h1 id="contactName">contact name</h1>
+  </div>
+
+  <div data-role="content">
+    <div class="contact-photo">
+      <img id="contactImg" src="../images/female_image.png" alt="Contact">
+    </div>
+
+    <div class="ui-grid-b contact-actions">
+      <div class="ui-block-a">
+      <a href="#deletPopupPage" data-rel="popup" data-position-to="window" 
+         data-transition="pop" class="ui-btn ui-btn-a ui-icon-delete ui-btn-icon-notext ui-corner-all" title="Delete">
+      </a>
+      </div>
+      <div class="ui-block-b">
+        <a href="#" id="editBtn" class="ui-btn ui-btn-a ui-icon-edit ui-btn-icon-notext ui-corner-all" title="Edit"></a>
+      </div>
+      <div class="ui-block-c">
+        <a href="#" id="callBtn" class="ui-btn ui-btn-a ui-icon-phone ui-btn-icon-notext ui-corner-all" title="Call"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- delete popup -->
+  <div data-role="popup" id="deletPopupPage"  style="width:350px; padding: 1em;">
+        <p>Delete Contact?</p>
+          <div class="ui-grid-a" >
+            <div class="ui-block-a">
+              <a data-rel="back" class="ui-btn ui-corner-all ui-btn-a" >Cancel</a>
+            </div>
+            <div class="ui-block-b">
+              <a id="deleteBtn" class="ui-btn ui-corner-all ui-btn-a">Delete</a>
+            </div>
+          </div>
+      </div>
+  <div data-role="footer">
+    <h4>Contact List</h4>
+  </div>
+</div>
+
+
+<script>
+let contacts = [
+  { name: 'Sabah Ahmed', phone: '01234567819', email: 'sabah@gmail.com', gender: 'female' },
+  { name: 'Basmala Abuzied', phone: '01281054203', email: 'basmala@gmail.com', gender: 'female' },
+  { name: 'Ahmed Alaa', phone: '01054827911', email: 'ahmed@gmail.com', gender: 'male' }
+];
+
+// contact list logic
+
+function renderContactList() {
+  let $list = $('#contactList');
+  $list.empty();
+  contacts.forEach((contact,index) => {
+    let li = `<li>
+                <a href="#detailsPage" class="contact-item" data-index="${index}">
+                  <img src="${contact.gender=='male' ? '../images/male_image.png' : '../images/female_image.png'}">
+                  <h2>${contact.name}</h2>
+                </a>
+                <a href="#" data-icon="phone"></a>
+              </li>`;
+    $list.append(li);
+  });
+  $list.listview('refresh');
+}
+
+$(document).on('pagecreate pagebeforeshow', '#contactListPage', function() {
+  renderContactList();
+});
+
+// new contact logic
+
+$('#contactForm').submit(function(e){
+  e.preventDefault();
+
+  let name = $('#name').val().trim();
+  let phone = $('#phone').val().trim();
+  let email = $('#email').val().trim();
+  let gender = $('#gender').val();
+
+  if(!name || !phone || !email) {
+    alert('Please fill all required fields.');
+    return;
+  }
+  if(!/^\d{11}$/.test(phone)) {
+    alert('Phone must be 11 digits.');
+    return;
+  }
+
+  let exists = contacts.some(contact => contact.phone === phone);
+  if(exists) {
+    alert('This phone number already exists!');
+    return;
+  }
+
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    alert('Invalid email format.');
+    return;
+  }
+
+  contacts.push({name, phone, email, gender});
+  $('#contactForm').reset();
+
+  $.mobile.changePage('#contactListPage');
+});
+
+$('#cancelBtn').click(function(){
+  $('#contactForm')[0].reset();
+  $.mobile.changePage('#contactListPage');
+});
+
+// details page logic
+
+$(document).on('click', '.contact-item', function() {
+  currentContactIndex = $(this).data('index');
+  let contact = contacts[currentContactIndex];
+  $('#contactName').text(contact.name);
+  $('#contactImg').attr('src', contact.gender=='male' ? '../images/male_image.png' : '../images/female_image.png');
+  $.mobile.changePage('#contactPage');
+});
+
+// popuo logic
+
+$('#deleteBtn').click(function() {
+  if(currentContactIndex !== null) {
+    contacts.splice(currentContactIndex, 1);
+    currentContactIndex = null;
+    renderContactList();
+    $.mobile.changePage('#contactListPage');
+  }
+});
+</script>
+
+</body>
+</html>
+
+ <!-- data-rel="popup" data-position-to="window" data-transition="pop" -->
